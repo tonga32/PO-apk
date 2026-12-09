@@ -123,3 +123,5 @@ select{font:inherit;font-weight:700;border:0;border-radius:999px;padding:9px 12p
 #stgrid b{position:relative}
 #stgrid b.p::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
 #stgrid b.sx{outline:2px dashed var(--pink)}
+.pad.empty{opacity:.35}
+.cbar .opb.on{background:var(--pink)}

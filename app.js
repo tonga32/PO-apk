@@ -3,7 +3,7 @@ const KITS=["BATERÍA","BAJO","TECLAS","VIDEO A","VIDEO B"];
 let ac,master,bus,monoBus=[],mono=false,speed=1,noiseBuf,kit=0,bpm=100,rec=false,playing=false,smpMode=false,tr=0,step=0,cur=0,nextT=0,timer=null,pulse=0,stepStart=0,tk=[0,1,2,0],vols=[.9,.9,.9,.9],swing=0,keyOff=0,pickPad=0,tg=[],meloNow=false,melo=[false,false,false,false],rr={},baseSpeed=1,fxHeld=Array(16).fill(false),fxAuto=Array.from({length:16},()=>[]),curAuto=[],lastKey='',fxLatch=false;
 const TC=['#d9a521','#c2185b','#2a63c4','#e0531f'];
 const muted=[false,false,false,false];
-let compNode=null,xPm=1,exporting=false,pstep=null,pmode=false;
+let chipOp=null,cTime=null,compNode=null,xPm=1,exporting=false,pstep=null,pmode=false;
 const PB=Array.from({length:16},()=>({t:[0,1,2,3].map(()=>Array.from({length:16},()=>[])),f:Array.from({length:16},()=>[]),x:[0,1,2,3].map(()=>Array(16).fill(null))}));
 let pats=PB[0].t,pi=0,chain=[],ci=0,copyMode=false,linkMode=false;fxAuto=PB[0].f;
 const samples={};
@@ -111,7 +111,7 @@ function refreshHas(){for(let i=0;i<16;i++)$('#p'+i).classList.toggle('has',!!sa
 
 function padDown(i){
   init();
-  if(trimOn&&kit>=3&&clipVid){sel=i;syncTrim()}
+  if(trimOn&&kit>=3&&clipVid){if(chipOp){doOp(i);return}sel=i;syncTrim()}
   if(smpMode){startSample(i);return}
   play(i);
   if(rec&&playing){
@@ -231,22 +231,30 @@ function bankTap(n){
 }
 $('#bA').onclick=()=>bankTap(0);$('#bB').onclick=()=>bankTap(1);
 $('#file').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const n=loadTo,bk=banks[n];msg('Cargando video…');
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const n=loadTo,bk=banks[n];msg('Cargando…');
   const v=document.createElement('video');v.className='cv';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');
   v.preload='auto';v.src=URL.createObjectURL(f);$('#stage').appendChild(v);
-  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no})}
-  catch(err){v.remove();msg('No se pudo abrir ese video. Probá con un MP4.');e.target.value='';return}
+  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no('err');setTimeout(()=>no('tiempo'),20000)})}
+  catch(err){
+    const c=v.error&&v.error.code;v.remove();
+    msg(c===3||c===4?'Chrome no puede leer este archivo (suele ser H.265/HEVC, AV1 o video de 10 bits). Convertilo a MP4 con H.264 y audio AAC.':err==='tiempo'?'El archivo tardó demasiado en abrir. Probá con uno más corto o convertido a MP4 (H.264 + AAC).':'No se pudo abrir ese archivo.');
+    return;
+  }
+  if(!isFinite(v.duration)){try{v.currentTime=1e7;await new Promise(r=>{v.ontimeupdate=r;setTimeout(r,2000)});v.currentTime=0}catch(_){}}
   try{await v.play();v.pause();v.currentTime=0}catch(err){}
   if(bk.vid)bk.vid.remove();
   const len=v.duration/16;
   Object.assign(bk,{vid:v,buf:null,sliceLen:len,slices:Array.from({length:16},(_,i)=>({st:i*len,len}))});
-  try{bk.buf=await ac.decodeAudioData(await f.arrayBuffer())}catch(err){}
+  let why='';
+  if(f.size>250*1048576)why='el archivo es muy pesado para leer su audio (más de 250 MB)';
+  else try{bk.buf=await ac.decodeAudioData(await f.arrayBuffer())}catch(err){why='su audio está en un formato que Chrome no puede decodificar'}
+  v.muted=!!bk.buf;
   applySlices(bk,bk.buf?'tiempo':'igual');
   $(n?'#bB':'#bA').textContent=bankLabels[n]+' ✓';
   setKit(3+n);
-  msg(bk.buf?bankLabels[n]+' listo: cortes automáticos en los golpes del audio. En la página CORTES, el botón AUTO cambia el modo.':bankLabels[n]+' cargado, pero no se pudo leer su audio (cortes iguales).');
-  e.target.value='';
+  msg(bk.buf?bankLabels[n]+' listo: cortes automáticos en los golpes del audio. En la página CORTES podés editarlos.'
+    :bankLabels[n]+' cargado, pero '+(why||'no tiene audio')+'. Suena el audio del propio video, sin efectos ni cortes automáticos.');
 };
 const fx={};
 const revCache=new WeakMap();
@@ -276,6 +284,7 @@ function playSlice(i,t){
   if(!clipVid||!slices[i])return;
   let sl=slices[i],pm=1;
   if(meloNow){const r=meloPick(i);sl=r.sl;pm=r.pm}
+  if(!sl)return;
   const vid=clipVid,{st,len}=sl,rate=Math.min(16,Math.max(.0625,(fx.up?2:fx.dn?.5:1)*speed*pm*xPm));
   if(clipBuf)bufPlay(clipBuf,st,len,t,pm);
   setTimeout(()=>{banks.forEach(b=>{if(b.vid)b.vid.style.visibility='hidden'});vid.style.visibility='visible';
@@ -307,7 +316,7 @@ $('#trm').onclick=()=>{
 let vS=0,vL=1;
 function syncTrim(){
   document.querySelectorAll('.pad').forEach((p,i)=>p.classList.toggle('sel',trimOn&&i===sel));
-  if(!clipVid||!slices[sel]){$('#cutinfo').textContent='Importá un video (∿) para editar sus cortes.';if(trimOn)drawWave();return}
+  if(!clipVid||!slices[sel]){$('#cutinfo').textContent=clipVid?'Pad '+(sel+1)+' vacío: tocá la onda para crear un corte aquí.':'Importá un video (∿) para editar sus cortes.';if(trimOn)drawWave();return}
   const q=slices[sel];
   $('#cutinfo').textContent='Corte '+(sel+1)+' · inicio '+q.st.toFixed(2)+' s · fin '+(q.st+q.len).toFixed(2)+' s · dura '+q.len.toFixed(2)+' s'+(q.lbl?' · '+LBL[q.lbl][0]:'');
   if(trimOn)drawWave();
@@ -319,7 +328,7 @@ function drawWave(){
   if(!clipVid||!slices.length)return;
   const X=t=>(t-vS)/vL*w;
   slices.forEach((z,n)=>{
-    const a=X(z.st),b=X(z.st+z.len);if(b<0||a>w)return;
+    if(!z)return;const a=X(z.st),b=X(z.st+z.len);if(b<0||a>w)return;
     x.fillStyle=n===sel?'rgba(42,79,214,.28)':(n%2?'rgba(31,42,107,.05)':'rgba(31,42,107,.12)');x.fillRect(a,0,Math.max(1,b-a),h);
   });
   x.fillStyle='#1f2a6b';
@@ -331,8 +340,9 @@ function drawWave(){
       const hh=Math.max(1,m*h*.9);x.fillRect(i,(h-hh)/2,1,hh);
     }
   }else{x.font=(12*dp)+'px sans-serif';x.fillText('Sin audio legible: los cortes se ven solo como zonas.',8*dp,h/2)}
-  x.fillStyle='rgba(194,24,91,.55)';slices.forEach(z=>x.fillRect(X(z.st),0,Math.max(1,dp),h));
-  const q=slices[sel];
+  x.fillStyle='rgba(194,24,91,.55)';slices.forEach(z=>{if(z)x.fillRect(X(z.st),0,Math.max(1,dp),h)});
+  if(cTime!==null){x.fillStyle='#1f2a6b';x.fillRect(X(cTime)-dp,0,2*dp,h)}
+  const q=slices[sel];if(!q)return;
   [['s',X(q.st),'#d9a521'],['e',X(q.st+q.len),'#e0531f']].forEach(([k,px,col])=>{
     x.fillStyle=col;x.fillRect(px-1.5*dp,0,3*dp,h);x.beginPath();x.arc(px,h/2,10*dp,0,6.283);x.fill();
     x.fillStyle='#fff';x.font='bold '+(11*dp)+'px sans-serif';x.textAlign='center';x.fillText(k==='s'?'I':'F',px,h/2+4*dp);
@@ -348,7 +358,7 @@ function hitMarker(cx){
   return Math.min(ds,de)>28?null:(ds<=de?'s':'e');
 }
 wv.addEventListener('pointerdown',e=>{
-  if(!clipVid||!slices[sel])return;
+  if(!clipVid)return;
   try{wv.setPointerCapture(e.pointerId)}catch(_){}
   ptr.set(e.pointerId,{x:e.clientX,x0:e.clientX,m:hitMarker(e.clientX)||'p'});
   const pans=[...ptr.values()].filter(p=>p.m==='p');
@@ -373,14 +383,19 @@ wv.addEventListener('pointermove',e=>{
   const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);pin=null;
   if(p&&(p.m==='s'||p.m==='e')&&clipBuf){const q=slices[sel];q.lbl=classify(clipBuf,q);refreshIcons();syncTrim()}
   if(ev==='pointerup'&&p&&p.m==='p'&&Math.abs(e.clientX-p.x0)<6&&ptr.size===0&&clipVid){
-    const t=tAt(e.clientX),n=slices.findIndex(z=>t>=z.st&&t<z.st+z.len);
-    if(n>=0){sel=n;syncTrim();init();play(sel)}
+    const t=tAt(e.clientX),D=clipVid.duration;
+    if(!slices[sel]){
+      const q=slices[sel]={st:Math.min(t,D-.1),len:Math.max(.05,Math.min(.5,D-t))};
+      q.lbl=clipBuf?classify(clipBuf,q):undefined;refreshIcons();syncTrim();init();play(sel);return;
+    }
+    cTime=t;const n=slices.findIndex(z=>z&&t>=z.st&&t<z.st+z.len);
+    if(n>=0){sel=n;syncTrim();init();play(sel)}else syncTrim();
   }
 }));
 $('#cPrev').onclick=()=>{if(clipVid){sel=(sel+15)%16;syncTrim()}};
 $('#cNext').onclick=()=>{if(clipVid){sel=(sel+1)%16;syncTrim()}};
 $('#cPlay').onclick=()=>{if(clipVid){init();play(sel)}};
-$('#cFit').onclick=()=>{if(!clipVid)return;const q=slices[sel];vL=q.len*1.6;vS=q.st-q.len*.3;clampView();syncTrim()};
+$('#cFit').onclick=()=>{if(!clipVid||!slices[sel])return;const q=slices[sel];vL=q.len*1.6;vS=q.st-q.len*.3;clampView();syncTrim()};
 $('#cAll').onclick=()=>{if(!clipVid)return;vS=0;vL=clipVid.duration;syncTrim()};
 
 /* ---------- Pistas, pantallas, pasos y mezclador ---------- */
@@ -478,10 +493,11 @@ function pitchOf(buf,st,len){
 function meloPick(i){
   const semi=MAJ[i%7]+12*Math.floor(i/7),target=60+keyOff+semi,c=[];
   slices.forEach((sl,n)=>{
+    if(!sl)return;
     if(sl.f0===undefined)sl.f0=clipBuf?pitchOf(clipBuf,sl.st,sl.len):0;
     if(sl.f0>0){const m=69+12*Math.log2(sl.f0/440);c.push({n,m,d:Math.abs(target-m)})}
   });
-  if(!c.length)return {sl:slices[0],pm:Math.pow(2,semi/12)};
+  if(!c.length)return {sl:slices.find(Boolean),pm:Math.pow(2,semi/12)};
   const best=Math.min(...c.map(x=>x.d)),g=c.filter(x=>x.d<=best+.5);
   rr[i]=((rr[i]||0)+1)%g.length;const w=g[rr[i]];
   return {sl:slices[w.n],pm:Math.min(4,Math.max(.25,Math.pow(2,(target-w.m)/12)))};
@@ -639,7 +655,11 @@ function classify(buf,z){
   return z.len<.2?'HIHAT':'CYMBAL';
 }
 function refreshIcons(){
-  for(let i=0;i<16;i++){const z=kit>=3&&clipBuf&&slices[i];$('#p'+i).querySelector('svg').innerHTML=z&&z.lbl?SHAPES[LBL[z.lbl][1]]:SHAPES[i]}
+  for(let i=0;i<16;i++){
+    const bank=kit>=3&&clipVid,z=bank&&slices[i],p=$('#p'+i);
+    p.classList.toggle('empty',!!bank&&!z);
+    p.querySelector('svg').innerHTML=z&&z.lbl?SHAPES[LBL[z.lbl][1]]:SHAPES[i];
+  }
 }
 /* ---------- Tono y filtro por paso (cuadro XY) y borrado por tipo ---------- */
 const xyc=$('#xy');
@@ -694,6 +714,36 @@ $('#bExp').onclick=()=>{
   (function loop(){if(!exporting)return;expFrame(x,W,H);requestAnimationFrame(loop)})();
   msg('Exportando… no cierres la app ('+Math.round(ms/1000)+' s).');
   setTimeout(()=>{stop();rc.stop()},ms);
+};
+/* ---------- Editar cortes: dividir, borrar, mover, copiar y cambiar entre pads ---------- */
+const OPN={move:'MOVER',copy:'COPIAR',swap:'CAMBIAR'};
+function setOp(o){
+  chipOp=chipOp===o?null:o;
+  document.querySelectorAll('.opb').forEach(b=>b.classList.toggle('on',b.dataset.op===chipOp));
+  msg(chipOp?OPN[chipOp]+': tocá el pad de destino (el corte de origen es el elegido).':'');
+}
+document.querySelectorAll('.opb').forEach(b=>{b.onclick=()=>{if(clipVid)setOp(b.dataset.op);else msg('Primero importá un video.')}});
+function doOp(i){
+  const a=slices[sel],o=chipOp;setOp(o);
+  if(!a||i===sel){msg('Elegí primero un pad que tenga un corte y tocá otro como destino.');return}
+  const b=slices[i];
+  if(o==='move'){slices[i]=a;slices[sel]=null}else if(o==='copy')slices[i]={...a};else{slices[i]=a;slices[sel]=b}
+  sel=i;refreshIcons();syncTrim();msg(OPN[o]+': hecho.');
+}
+$('#cDel').onclick=()=>{
+  if(!clipVid||!slices[sel])return;
+  slices[sel]=null;refreshIcons();syncTrim();msg('Pad '+(sel+1)+' vacío. Tocá la onda para crear un corte nuevo en él.');
+};
+$('#cSplit').onclick=()=>{
+  if(!clipVid)return;
+  const t=cTime,n=t===null?-1:slices.findIndex(z=>z&&t>z.st+.03&&t<z.st+z.len-.03);
+  if(n<0){msg('Tocá la onda dentro de un corte para marcar dónde dividir, y después apretá DIVIDIR.');return}
+  const free=slices.findIndex(z=>!z);
+  if(free<0){msg('No hay pads libres: borrá uno (✕ BORRAR) y volvé a dividir.');return}
+  const z=slices[n],end=z.st+z.len;
+  z.len=t-z.st;slices[free]={st:t,len:end-t};
+  if(clipBuf){z.lbl=classify(clipBuf,z);slices[free].lbl=classify(clipBuf,slices[free])}z.f0=undefined;
+  sel=free;refreshIcons();syncTrim();msg('Dividido: el corte nuevo quedó en el pad '+(free+1)+'.');
 };
 selectTrack(0);syncPick();goPage(0);paintPatterns();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

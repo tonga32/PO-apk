@@ -37,6 +37,7 @@
       <div id="trimbox" data-nosw><canvas id="wave"></canvas></div>
       <div class="mini" id="cutinfo">Importá un video (∿) para editar sus cortes.</div>
       <div class="row cbar"><button id="cPrev">◀</button><button id="cNext">▶</button><button id="cPlay">OÍR</button><button id="cFit">AJUSTAR</button><button id="cAll">TODO</button><button id="auto">AUTO</button></div>
+      <div class="row cbar"><button id="cSplit">✂ DIVIDIR</button><button class="opb" data-op="move">MOVER</button><button class="opb" data-op="copy">COPIAR</button><button class="opb" data-op="swap">CAMBIAR</button><button id="cDel">✕ BORRAR</button></div>
       <button id="trm" hidden></button>
     </section>
   </div>
@@ -54,7 +55,7 @@
   <div class="row" id="bot"><span class="trl">TR</span><div class="row tr"><button data-t="0" class="on" style="--tc:#d9a521">1</button><button data-t="1" style="--tc:#c2185b">2</button><button data-t="2" style="--tc:#2a63c4">3</button><button data-t="3" style="--tc:#e0531f">4</button></div><button id="bFx">FX</button></div>
   <div id="msg">Tocá un pad para empezar.</div>
 </div>
-<input id="file" type="file" accept="video/*" hidden>
+<input id="file" type="file" accept="video/*,audio/*" hidden>
 <div id="sheet" hidden><div id="card">
   <button id="sx" aria-label="Cerrar">✕</button>
   <div id="sImp" hidden><h3>Importar</h3><button id="bA">VIDEO A</button><button id="bB">VIDEO B</button><button id="cam">CÁMARA</button><button id="smp">MUESTRA CON MICRÓFONO</button><span class="mini">Un video cargado se corta solo en los golpes del audio. Tocá VIDEO A o B de nuevo para cambiarlo.</span></div>
@@ -65,11 +66,11 @@
     <li><b>∿:</b> importá un video (A o B), usá la cámara o grabá una muestra.</li>
     <li><b>Arriba:</b> deslizá o tocá VIDEO, PATRÓN, MEZCLA, TEMPO y CORTES.</li>
     <li><b>PATRÓN:</b> 16 patrones; COPIAR y ENLAZAR para armar una cadena.</li>
-    <li><b>CORTES:</b> tocá un pad o la onda para elegir un corte. Arrastrá I (inicio) y F (fin), pellizcá para hacer zoom y arrastrá la onda para moverla. AUTO cambia cómo se cortó el video.</li>
+    <li><b>CORTES:</b> tocá un pad o la onda para elegir un corte; arrastrá I y F para ajustarlo y pellizcá para el zoom. Tocá la onda y apretá ✂ DIVIDIR para partir un corte. ✕ BORRAR vacía el pad; en un pad vacío, tocar la onda crea un corte nuevo. MOVER, COPIAR y CAMBIAR llevan un corte a otro pad: apretá el botón y después el pad de destino.</li>
   </ul></div>
   <div id="sSet" hidden><h3>Ajustes</h3><button id="mono">MONO (un sonido corta al anterior)</button>
     <button id="bExp">EXPORTAR VIDEO</button><span class="mini">Graba la cadena de patrones (o 4 vueltas del patrón) con sonido, video y efectos, y lo descarga.</span>
-    <span class="mini" id="ver">Pad Sampler · versión 0.7</span></div>
+    <span class="mini" id="ver">Pad Sampler · versión 0.8</span></div>
 </div></div>
 <script src="app.js"></script>
 </body>
