@@ -58,7 +58,8 @@
       <div id="stepgrid"></div>
       <div class="row cbar"><span class="mini">Pista <b id="stTr">1</b></span><button id="pm">NOTAS</button><button id="clr">✕ NOTAS</button><button id="clrP">✕ PARÁM.</button><button id="clrF">✕ FX</button><button id="clrAll">✕ TODO</button></div>
     </div>
-    <div id="vFx" class="view" hidden><div id="fxgrid"></div><div class="row"><button id="fxl">FIJAR</button><span class="sp"></span><button id="fxclr">BORRAR FX GRABADOS</button></div></div>
+    <div id="vFx" class="view" hidden><div id="fxgrid"></div><div id="vmix" hidden><div class="vb" data-q="0">1</div><div class="vb" data-q="1">2</div><div class="vb" data-q="2">3</div><div class="vb" data-q="3">4</div></div>
+      <div class="row cbar"><button id="fxl">FIJAR</button><button id="fxv">VIDEO</button><button id="fxclr">✕ FX</button><button id="vclr">✕ VIDEO</button></div></div>
   </div>
   <div class="row" id="bot"><span class="trl">TR</span><div class="row tr"><button data-t="0" class="on" style="--tc:#d9a521">1</button><button data-t="1" style="--tc:#c2185b">2</button><button data-t="2" style="--tc:#2a63c4">3</button><button data-t="3" style="--tc:#e0531f">4</button></div><button id="bFx">FX</button></div>
   <div id="msg">Importá un video con ∿ y tocá los pads.</div>
@@ -70,16 +71,20 @@
   <div id="sGuide" hidden><h3>Guía rápida</h3><ul>
     <li><b>Pads:</b> tocalos para que suenen. REC graba lo que toques en la pista elegida (TR 1 a 4).</li>
     <li><b>EDIT:</b> los 16 círculos son los pasos de la pista. Tocá uno para poner el último chop que tocaste (o sacarlo) y arrastrá hacia arriba o abajo para cambiar su número. Con el botón PARÁM. tocás un paso y movés el punto del cuadro: izquierda y derecha cambian el tono, arriba y abajo el filtro. Los botones ✕ borran por tipo.</li>
-    <li><b>FX:</b> 16 efectos (cinta, filtro, lo-fi y espacio). Mantené apretado uno; con REC activo queda grabado. Ajustes (⚙) tiene EXPORTAR VIDEO.</li>
+    <li><b>FX:</b> 16 efectos que afectan <b>solo a la pista elegida</b> (TR 1 a 4). Mantené apretado uno; con REC activo queda grabado en esa pista. El botón VIDEO muestra 4 bloques, uno por pista: tocá o arrastrá para elegir qué video se ve (también se graba con REC). ✕ FX y ✕ VIDEO borran lo grabado. Ajustes (⚙) tiene EXPORTAR VIDEO.</li>
+    <li><b>⚙ PROYECTOS:</b> el trabajo se guarda solo (patrones, tempo, cortes y los videos de los bancos) y se recupera al abrir la app. Podés guardar versiones con nombre, abrirlas o empezar un proyecto nuevo. Las muestras de micrófono no se guardan.</li>
     <li><b>∿:</b> importá un video (bancos A, B, C o D), usá la cámara o grabá una muestra.</li>
     <li><b>Arriba:</b> deslizá o tocá VIDEO, PATRÓN, MEZCLA, TEMPO y CORTES.</li>
     <li><b>PATRÓN:</b> 16 patrones; COPIAR y ENLAZAR para armar una cadena.</li>
     <li><b>SAMPLE:</b> ANALIZAR detecta tempo y tono de un video cargado. Ajustá la grilla (−1, −.1, ÷2, ×2 y el inicio), CORTAR EN GRILLA pone un tiempo en cada pad, USAR TEMPO y USAR TONO los pasan al proyecto, y Stretch cambia la duración sin cambiar el tono (CHOP: el corte elegido; TODO: todo el sample; AL TEMPO: lo adapta al tempo del proyecto).</li>
     <li><b>CORTES:</b> tocá un pad o la onda para elegir un corte; arrastrá I y F para ajustarlo y pellizcá para el zoom. Tocá la onda y apretá ✂ DIVIDIR para partir un corte. ✕ BORRAR vacía el pad; en un pad vacío, tocar la onda crea un corte nuevo. MOVER, COPIAR y CAMBIAR llevan un corte a otro pad: apretá el botón y después el pad de destino.</li>
   </ul></div>
-  <div id="sSet" hidden><h3>Ajustes</h3><button id="mono">MONO (un sonido corta al anterior)</button>
+  <div id="sProj" hidden><h3>Proyectos</h3><span class="mini">Tu trabajo se guarda solo y se recupera al abrir la app. Acá podés guardar versiones con nombre (si repetís el nombre, se reemplaza).</span>
+    <div class="row"><input id="pName" type="text" placeholder="Nombre del proyecto"><button id="pSave">GUARDAR</button></div>
+    <div id="pList"></div><button id="pNew">PROYECTO NUEVO (vacío)</button></div>
+  <div id="sSet" hidden><h3>Ajustes</h3><button id="bProj">PROYECTOS (guardar / abrir)</button><button id="mono">MONO (un sonido corta al anterior)</button>
     <button id="bExp">EXPORTAR VIDEO</button><span class="mini">Graba la cadena de patrones (o 4 vueltas del patrón) con sonido, video y efectos, y lo descarga.</span>
-    <span class="mini" id="ver">Pad Sampler · versión 1.0</span></div>
+    <span class="mini" id="ver">Pad Sampler · versión 1.2</span></div>
 </div></div>
 <script src="app.js"></script>
 </body>

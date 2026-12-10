@@ -156,3 +156,10 @@ select{font:inherit;font-weight:700;border:0;border-radius:999px;padding:9px 12p
 .cbar .mini{white-space:nowrap}
 #vSteps .cbar .mini{display:none}
 #vSteps .cbar button{font-size:10.5px;padding:8px 1px}
+.fxb.on{background:var(--tc)}
+#vmix{flex:1;min-height:0;display:grid;grid-template-columns:1.3fr .7fr;grid-template-rows:1.15fr .85fr;gap:6px}
+.vb{border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;opacity:.78;position:relative}
+.vb small{position:absolute;bottom:6px;right:10px;font-size:11px;font-weight:700}
+.vb:nth-child(1){background:#d9a521}.vb:nth-child(2){background:#c2185b}.vb:nth-child(3){background:#2a63c4}.vb:nth-child(4){background:#e0531f}
+.vb.on{opacity:1;outline:4px solid var(--ink);outline-offset:-4px}
+input[type=text]{-webkit-user-select:text;user-select:text;font:inherit;flex:1;min-width:0;padding:9px 12px;border:0;border-radius:999px;background:#fff;color:var(--ink)}
