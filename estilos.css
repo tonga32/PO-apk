@@ -125,3 +125,34 @@ select{font:inherit;font-weight:700;border:0;border-radius:999px;padding:9px 12p
 #stgrid b.sx{outline:2px dashed var(--pink)}
 .pad.empty{opacity:.35}
 .cbar .opb.on{background:var(--pink)}
+#pgSample{overflow-y:auto;touch-action:pan-y;gap:6px}
+#wave2{width:100%;height:56px;flex:none;border-radius:10px;background:var(--pad)}
+.sm{gap:4px}.sm button{flex:1;padding:6px 2px;font-size:11px;min-height:32px;letter-spacing:0}
+#aGo{flex:none;padding:8px 14px}
+#sFit{flex:1.4}
+#pgSample{gap:4px}
+#pgSample button{min-height:30px;padding:4px 2px}
+#pgSample .sm button{min-height:30px}
+#wave2{height:40px}
+#aGo{padding:4px 12px}
+
+*{-webkit-touch-callout:none}button{outline:none}
+.cv{pointer-events:none}
+#top{flex:1 1 0;min-height:0;position:relative;overflow:hidden;display:block;border-radius:18px}
+#strip{display:flex;height:100%;transition:transform .22s ease}
+#strip .pg{flex:0 0 100%;min-width:0;height:100%}
+#lower{flex:1 1 0;min-height:0;height:auto}
+#xy{position:absolute;inset:0;z-index:5;width:100%;height:100%;border-radius:18px}
+#grid{aspect-ratio:auto}
+#grid .pad small{display:block;font-weight:700;opacity:.55}
+#stepgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:5px}
+.sc{background:var(--pad);border-radius:16px;position:relative;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 2px #e1dac8}
+.sc::before{content:"";position:absolute;left:50%;top:50%;height:74%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:repeating-linear-gradient(135deg,#cfc9b8 0 3px,#eee9dc 3px 7px)}
+.sc.f::before{background:transparent;border:7px solid var(--tc)}
+.sc.c{outline:3px solid var(--ink)}
+.sc.p::after{content:"";position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.sc.sx{outline:2px dashed var(--pink)}
+.sc{z-index:0}.sc::before{z-index:-1}
+.cbar .mini{white-space:nowrap}
+#vSteps .cbar .mini{display:none}
+#vSteps .cbar button{font-size:10.5px;padding:8px 1px}

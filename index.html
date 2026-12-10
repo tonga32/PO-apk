@@ -17,60 +17,69 @@
     <span class="sp"></span>
     <button id="bImp" aria-label="Importar">∿</button><button id="bGuide">GUIDE</button><button id="bSet" aria-label="Ajustes">⚙</button>
   </div>
-  <div id="top">
+  <div id="top"><canvas id="xy" hidden></canvas><div id="strip">
     <section class="pg" id="pgVideo"><div id="stage"><canvas id="vid"></canvas></div></section>
-    <section class="pg" id="pgPat" hidden>
-      <div id="pgrid" data-nosw></div>
+    <section class="pg" id="pgPat">
+      <div id="pgrid"></div>
       <div class="row"><button id="pCopy">COPIAR</button><button id="pLink">ENLAZAR</button><button id="pClr">QUITAR ENLACE</button></div>
     </section>
-    <section class="pg" id="pgMix" hidden>
+    <section class="pg" id="pgMix">
       <div id="pencils" data-nosw></div>
       <div class="row" id="mutes"><button data-q="0" style="--tc:#d9a521">M1</button><button data-q="1" style="--tc:#c2185b">M2</button><button data-q="2" style="--tc:#2a63c4">M3</button><button data-q="3" style="--tc:#e0531f">M4</button></div>
     </section>
-    <section class="pg" id="pgTempo" hidden>
+    <section class="pg" id="pgTempo">
       <div class="row" data-nosw><span>Tempo</span><input id="bpm" type="range" min="60" max="180" value="100" style="flex:1;width:auto"><b id="bpmv">100</b></div>
       <div class="row" data-nosw><span>Swing</span><input id="swing" type="range" min="0" max="100" value="0" style="flex:1;width:auto"><b id="swingv">0</b></div>
       <div class="row" data-nosw><span>Velocidad</span><input id="rate" type="range" min="25" max="200" value="100" style="flex:1;width:auto"><b id="ratev">1.00x</b></div>
       <div class="row"><span>Tono</span><select id="key"><option value="0">DO</option><option value="1">DO#</option><option value="2">RE</option><option value="3">RE#</option><option value="4">MI</option><option value="5">FA</option><option value="6">FA#</option><option value="7">SOL</option><option value="8">SOL#</option><option value="9">LA</option><option value="10">LA#</option><option value="11">SI</option></select></div>
     </section>
-    <section class="pg" id="pgCuts" hidden>
+    <section class="pg" id="pgCuts">
       <div id="trimbox" data-nosw><canvas id="wave"></canvas></div>
       <div class="mini" id="cutinfo">Importá un video (∿) para editar sus cortes.</div>
       <div class="row cbar"><button id="cPrev">◀</button><button id="cNext">▶</button><button id="cPlay">OÍR</button><button id="cFit">AJUSTAR</button><button id="cAll">TODO</button><button id="auto">AUTO</button></div>
       <div class="row cbar"><button id="cSplit">✂ DIVIDIR</button><button class="opb" data-op="move">MOVER</button><button class="opb" data-op="copy">COPIAR</button><button class="opb" data-op="swap">CAMBIAR</button><button id="cDel">✕ BORRAR</button></div>
       <button id="trm" hidden></button>
     </section>
-  </div>
-  <div id="dots"><button class="dt on">VIDEO</button><button class="dt">PATRÓN</button><button class="dt">MEZCLA</button><button class="dt">TEMPO</button><button class="dt">CORTES</button></div>
+    <section class="pg" id="pgSample">
+      <canvas id="wave2"></canvas>
+      <div class="row"><button id="aGo">ANALIZAR</button><span class="mini" id="anaInfo">Importá un video y apretá ANALIZAR.</span></div>
+      <div class="row sm"><span class="mini">Grilla <b id="gBpm">—</b></span><button data-g="bpm:-1">−1</button><button data-g="bpm:-.1">−.1</button><button data-g="bpm:.1">+.1</button><button data-g="bpm:1">+1</button><button data-g="mul:.5">÷2</button><button data-g="mul:2">×2</button></div>
+      <div class="row sm"><span class="mini">Inicio <b id="gOff">—</b></span><button data-g="off:-.05">◀◀</button><button data-g="off:-.01">◀</button><button data-g="off:.01">▶</button><button data-g="off:.05">▶▶</button><button id="gSnap">IMÁN</button></div>
+      <div class="row sm"><button id="gChop">CORTAR EN GRILLA</button><button id="gUse">USAR TEMPO</button><button id="gKey">USAR TONO</button></div>
+      <div class="row"><span class="mini">Stretch</span><input id="sStr" type="range" min="50" max="200" value="100" style="flex:1;width:auto"><b id="sStrV">×1.00</b></div>
+      <div class="row sm"><button id="sCh" class="on">CHOP</button><button id="sAll">TODO</button><button id="sFit">AL TEMPO</button></div>
+    </section>
+  </div></div>
+  <div id="dots"><button class="dt on">VIDEO</button><button class="dt">PATRÓN</button><button class="dt">MEZCLA</button><button class="dt">TEMPO</button><button class="dt">CORTES</button><button class="dt">SAMPLE</button></div>
   <div id="steps"></div>
   <div id="lower">
-    <div id="vPads" class="view"><div id="grid"></div><div class="row pills"><button id="kit">KIT: BATERÍA</button><span class="sp"></span><button id="mel">NOTAS</button></div></div>
+    <div id="vPads" class="view"><div id="grid"></div><div class="row pills"><button id="kit">BANCO: A</button><span class="sp"></span><button id="mel">NOTAS</button></div></div>
     <div id="vSteps" class="view" hidden>
-      <div class="mini">Pista <b id="stTr">1</b>: elegí un sonido y tocá los pasos. Cada fila es una pista.</div>
-      <div id="picker"></div><canvas id="xy" hidden></canvas><div id="stgrid"></div>
-      <div class="row cbar"><button id="pm">NOTAS</button><button id="clr">✕ NOTAS</button><button id="clrP">✕ PARÁM.</button><button id="clrF">✕ FX</button><button id="clrAll">✕ TODO</button></div>
+      <div id="stepgrid"></div>
+      <div class="row cbar"><span class="mini">Pista <b id="stTr">1</b></span><button id="pm">NOTAS</button><button id="clr">✕ NOTAS</button><button id="clrP">✕ PARÁM.</button><button id="clrF">✕ FX</button><button id="clrAll">✕ TODO</button></div>
     </div>
     <div id="vFx" class="view" hidden><div id="fxgrid"></div><div class="row"><button id="fxl">FIJAR</button><span class="sp"></span><button id="fxclr">BORRAR FX GRABADOS</button></div></div>
   </div>
   <div class="row" id="bot"><span class="trl">TR</span><div class="row tr"><button data-t="0" class="on" style="--tc:#d9a521">1</button><button data-t="1" style="--tc:#c2185b">2</button><button data-t="2" style="--tc:#2a63c4">3</button><button data-t="3" style="--tc:#e0531f">4</button></div><button id="bFx">FX</button></div>
-  <div id="msg">Tocá un pad para empezar.</div>
+  <div id="msg">Importá un video con ∿ y tocá los pads.</div>
 </div>
 <input id="file" type="file" accept="video/*,audio/*" hidden>
 <div id="sheet" hidden><div id="card">
   <button id="sx" aria-label="Cerrar">✕</button>
-  <div id="sImp" hidden><h3>Importar</h3><button id="bA">VIDEO A</button><button id="bB">VIDEO B</button><button id="cam">CÁMARA</button><button id="smp">MUESTRA CON MICRÓFONO</button><span class="mini">Un video cargado se corta solo en los golpes del audio. Tocá VIDEO A o B de nuevo para cambiarlo.</span></div>
+  <div id="sImp" hidden><h3>Importar</h3><button id="bA">VIDEO A</button><button id="bB">VIDEO B</button><button id="bC">VIDEO C</button><button id="bD">VIDEO D</button><button id="cam">CÁMARA</button><button id="smp">MUESTRA CON MICRÓFONO</button><span class="mini">Un video cargado se corta solo en los golpes del audio. Tocá VIDEO A o B de nuevo para cambiarlo.</span></div>
   <div id="sGuide" hidden><h3>Guía rápida</h3><ul>
     <li><b>Pads:</b> tocalos para que suenen. REC graba lo que toques en la pista elegida (TR 1 a 4).</li>
-    <li><b>EDIT:</b> elegí un sonido y tocá los pasos. Con el botón PARÁM. tocás un paso y movés el punto del cuadro: izquierda y derecha cambian el tono, arriba y abajo el filtro. Los botones ✕ borran por tipo.</li>
+    <li><b>EDIT:</b> los 16 círculos son los pasos de la pista. Tocá uno para poner el último chop que tocaste (o sacarlo) y arrastrá hacia arriba o abajo para cambiar su número. Con el botón PARÁM. tocás un paso y movés el punto del cuadro: izquierda y derecha cambian el tono, arriba y abajo el filtro. Los botones ✕ borran por tipo.</li>
     <li><b>FX:</b> 16 efectos (cinta, filtro, lo-fi y espacio). Mantené apretado uno; con REC activo queda grabado. Ajustes (⚙) tiene EXPORTAR VIDEO.</li>
-    <li><b>∿:</b> importá un video (A o B), usá la cámara o grabá una muestra.</li>
+    <li><b>∿:</b> importá un video (bancos A, B, C o D), usá la cámara o grabá una muestra.</li>
     <li><b>Arriba:</b> deslizá o tocá VIDEO, PATRÓN, MEZCLA, TEMPO y CORTES.</li>
     <li><b>PATRÓN:</b> 16 patrones; COPIAR y ENLAZAR para armar una cadena.</li>
+    <li><b>SAMPLE:</b> ANALIZAR detecta tempo y tono de un video cargado. Ajustá la grilla (−1, −.1, ÷2, ×2 y el inicio), CORTAR EN GRILLA pone un tiempo en cada pad, USAR TEMPO y USAR TONO los pasan al proyecto, y Stretch cambia la duración sin cambiar el tono (CHOP: el corte elegido; TODO: todo el sample; AL TEMPO: lo adapta al tempo del proyecto).</li>
     <li><b>CORTES:</b> tocá un pad o la onda para elegir un corte; arrastrá I y F para ajustarlo y pellizcá para el zoom. Tocá la onda y apretá ✂ DIVIDIR para partir un corte. ✕ BORRAR vacía el pad; en un pad vacío, tocar la onda crea un corte nuevo. MOVER, COPIAR y CAMBIAR llevan un corte a otro pad: apretá el botón y después el pad de destino.</li>
   </ul></div>
   <div id="sSet" hidden><h3>Ajustes</h3><button id="mono">MONO (un sonido corta al anterior)</button>
     <button id="bExp">EXPORTAR VIDEO</button><span class="mini">Graba la cadena de patrones (o 4 vueltas del patrón) con sonido, video y efectos, y lo descarga.</span>
-    <span class="mini" id="ver">Pad Sampler · versión 0.8</span></div>
+    <span class="mini" id="ver">Pad Sampler · versión 1.0</span></div>
 </div></div>
 <script src="app.js"></script>
 </body>
