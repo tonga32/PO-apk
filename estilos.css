@@ -163,3 +163,27 @@ select{font:inherit;font-weight:700;border:0;border-radius:999px;padding:9px 12p
 .vb:nth-child(1){background:#d9a521}.vb:nth-child(2){background:#c2185b}.vb:nth-child(3){background:#2a63c4}.vb:nth-child(4){background:#e0531f}
 .vb.on{opacity:1;outline:4px solid var(--ink);outline-offset:-4px}
 input[type=text]{-webkit-user-select:text;user-select:text;font:inherit;flex:1;min-width:0;padding:9px 12px;border:0;border-radius:999px;background:#fff;color:var(--ink)}
+
+.tp{display:flex;gap:12px;align-items:center}
+#metro{width:62px;height:84px;flex:none}
+#pend{transform-origin:30px 68px;animation:pend 1s ease-in-out infinite alternate}
+@keyframes pend{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.tcol{flex:1;min-width:0}
+.big{display:flex;align-items:baseline;gap:6px}.big b{font-size:50px;line-height:1;color:var(--ink)}.big span{font-size:13px;font-weight:700;opacity:.55;letter-spacing:.1em}
+.frow{display:flex;align-items:center;gap:8px}.frow .l{width:84px;font-size:10.5px;font-weight:700;letter-spacing:.08em;opacity:.65;flex:none}
+.frow b{min-width:48px;text-align:right;font-size:14px}
+.chips{display:flex;gap:6px;flex:1}.ch{flex:1;min-height:30px;padding:4px;background:#d8d0bc;color:var(--ink)}.ch.on{background:var(--ink);color:#f6f1e6}
+input.fancy{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:30px;background:transparent;margin:0;width:100%}
+input.fancy::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--c) var(--p,50%),#d8d0bc var(--p,50%))}
+input.fancy::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:6px solid var(--c);margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input.fancy::-moz-range-track{height:14px;border-radius:7px;background:#d8d0bc}
+input.fancy::-moz-range-progress{height:14px;border-radius:7px;background:var(--c)}
+input.fancy::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:6px solid var(--c)}
+#pgTempo{gap:7px}
+#wave2{flex:1;height:auto;min-height:110px;width:100%;touch-action:none}
+#pgSample{gap:5px}
+.tcol input.fancy{margin-top:8px}
+.big b{font-size:46px}
+#gChop{flex:1.4}
+#pgSample .sm button{font-size:10.5px}
+.big #bpmv{width:auto;min-width:0;text-align:left}
