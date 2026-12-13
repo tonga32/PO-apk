@@ -18,7 +18,7 @@
     <button id="bImp" aria-label="Importar">∿</button><button id="bGuide">GUIDE</button><button id="bSet" aria-label="Ajustes">⚙</button>
   </div>
   <div id="top"><canvas id="xy" hidden></canvas><div id="strip">
-    <section class="pg" id="pgVideo"><div id="stage"><canvas id="vid"></canvas></div></section>
+    <section class="pg" id="pgVideo"><div id="stage"><canvas id="vid"></canvas><canvas id="flip" class="cv"></canvas></div></section>
     <section class="pg" id="pgPat">
       <div id="pgrid"></div>
       <div class="row"><button id="pCopy">COPIAR</button><button id="pLink">ENLAZAR</button><button id="pClr">QUITAR ENLACE</button></div>
@@ -47,7 +47,7 @@
     </section>
     <section class="pg" id="pgSample">
       <canvas id="wave2" data-nosw></canvas>
-      <div class="row sm"><button id="gFit">VER GRILLA</button><button id="gAll">VER TODO</button><button id="aGo">ANALIZAR</button></div>
+      <div class="row sm"><button id="gZm">−</button><button id="gZp">+</button><button id="gFit">VER GRILLA</button><button id="gAll">VER TODO</button><button id="aGo">ANALIZAR</button></div>
       <div class="mini" id="anaInfo">Importá un video y apretá ANALIZAR.</div>
       <div class="row sm"><button id="gSnap">IMÁN</button><button id="gChop">CORTAR GRILLA</button><button id="gUse">USAR TEMPO</button><button id="gKey">USAR TONO</button></div>
       <div class="frow"><span class="l">STRETCH</span><input id="sStr" class="fancy" style="--c:#2a63c4" type="range" min="50" max="200" value="100"><b id="sStrV">×1.00</b></div>
@@ -80,7 +80,7 @@
     <li><b>∿:</b> importá un video (bancos A, B, C o D), usá la cámara o grabá una muestra.</li>
     <li><b>Arriba:</b> deslizá o tocá VIDEO, PATRÓN, MEZCLA, TEMPO y CORTES.</li>
     <li><b>PATRÓN:</b> 16 patrones; COPIAR y ENLAZAR para armar una cadena.</li>
-    <li><b>SAMPLE:</b> ANALIZAR detecta tempo y tono. Para ajustar la grilla, arrastrá el punto <b>A</b> hasta el primer tiempo y el punto <b>B</b> hasta el segundo (pellizcá para zoom; los puntos se pegan al golpe más cercano). CORTAR GRILLA pone un tiempo en cada pad, USAR TEMPO y USAR TONO los pasan al proyecto, y Stretch cambia la duración sin cambiar el tono.</li>
+    <li><b>SAMPLE:</b> ANALIZAR detecta tempo y tono. Para ajustar la grilla, arrastrá el punto <b>A</b> hasta el primer tiempo y el punto <b>B</b> hasta el segundo (pellizcá con dos dedos o usá − y + para el zoom; los puntos se pegan al golpe más cercano). CORTAR GRILLA pone un tiempo en cada pad, USAR TEMPO y USAR TONO los pasan al proyecto, y Stretch cambia la duración sin cambiar el tono.</li>
     <li><b>TEMPO:</b> tempo, swing y velocidad del proyecto, y el tono (en semitonos) de cada banco de video.</li>
     <li><b>CORTES:</b> tocá un pad o la onda para elegir un corte; arrastrá I y F para ajustarlo y pellizcá para el zoom. ✕ BORRAR vacía el pad; en un pad vacío, tocar la onda crea un corte nuevo.</li>
   </ul></div>
@@ -89,7 +89,7 @@
     <div id="pList"></div><button id="pNew">PROYECTO NUEVO (vacío)</button></div>
   <div id="sSet" hidden><h3>Ajustes</h3><button id="bProj">PROYECTOS (guardar / abrir)</button><button id="mono">MONO (un sonido corta al anterior)</button>
     <button id="bExp">EXPORTAR VIDEO</button><span class="mini">Graba la cadena de patrones (o 4 vueltas del patrón) con sonido, video y efectos, y lo descarga.</span>
-    <span class="mini" id="ver">Pad Sampler · versión 1.3</span></div>
+    <span class="mini" id="ver">Pad Sampler · versión 1.4</span></div>
 </div></div>
 <script src="app.js"></script>
 </body>
